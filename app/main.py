@@ -1,6 +1,8 @@
 import logging
 from time import perf_counter
+from pathlib import Path
 from fastapi import Depends, FastAPI, HTTPException, Request, status
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -70,3 +72,5 @@ async def send_message(data: ChatRequest, user: User = Depends(current_user), db
 async def history(session_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
     owned_session(session_id, user, db)
     return list(db.scalars(select(Message).where(Message.session_id == session_id).order_by(Message.id)))
+
+app.mount('/', StaticFiles(directory=Path(__file__).resolve().parent.parent / 'web', html=True), name='web')
